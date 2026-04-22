@@ -1,5 +1,6 @@
 from deepface import DeepFace
 import os
+<<<<<<< HEAD
 import shutil
 
 def load_students_from_db(cursor):
@@ -32,12 +33,23 @@ def load_students_from_db(cursor):
 
 
 def process_class_image(image_path, db_path):
+=======
+
+STUDENT_DB = "students"
+
+
+def process_class_image(image_path):
+>>>>>>> da90f34e7442bd37bdc94e71911d2ee68645c3ba
 
     print("Processing image...")
 
     results = DeepFace.find(
         img_path=image_path,
+<<<<<<< HEAD
         db_path=db_path,
+=======
+        db_path=STUDENT_DB,
+>>>>>>> da90f34e7442bd37bdc94e71911d2ee68645c3ba
         model_name="ArcFace",
         detector_backend="retinaface",
         enforce_detection=False
