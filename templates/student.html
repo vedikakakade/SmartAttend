@@ -207,6 +207,30 @@
     width: 100% !important;
     height: 400px !important;
 }
+.ad-container {
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+    border-radius: 12px;
+    margin-top: 15px;
+}
+
+.ad-slider {
+    display: flex;
+    animation: slideAds 12s infinite;
+}
+
+.ad-slider img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+@keyframes slideAds {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+}
     </style>
 </head>
 
@@ -293,6 +317,19 @@
             </div>
         </div>
     </div>
+    <div class="card">
+    <h2>📢 Live Ads</h2>
+
+    <div class="ad-container">
+        <div class="ad-slider">
+
+            {% for ad in ads %}
+                <img src="/{{ ad[0] }}">
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
     <!-- 📊 GRAPH -->
     <div class="card">
     <h3>📈 Subject-wise Attendance</h3>
