@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Student Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            color: #e2e8f0;
+
+            background: 
+                linear-gradient(rgba(2,6,23,0.8), rgba(2,6,23,0.8)),
+                url('/static/student.jpg') no-repeat center center fixed;
+
+            background-size: cover;
+        }
+        .ads-box {
+            background: linear-gradient(90deg, #6366f1, #22c55e);
+            padding: 10px;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 30px;
+            background: #020617;
+        }
+
+        .nav-links a {
+            margin-left: 20px;
+            color: #94a3b8;
+            text-decoration: none;
+        }
+
+        .nav-links a:hover {
+            color: #38bdf8;
+        }
+
+        .container {
+            padding: 30px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .card {
+            background: #020617;
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid #1e293b;
+            margin-bottom: 20px;
+            margin-top: 20px;
+        }
+
+        /* 👤 PROFILE */
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .profile img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #38bdf8;
+        }
+
+        .profile-placeholder {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .details p {
+            margin: 4px 0;
+            font-size: 14px;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .good { background: #22c55e; }
+        .low { background: #ef4444; }
+
+        /* 📊 STATS */
+        .stats {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 12px;
+            flex: 1;
+            text-align: center;
+        }
+
+        /* 📅 RECORDS */
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #1e293b;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 8px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #64748b;
+        }
+
+        /* 📝 NOTES */
+        textarea {
+            width: 100%;
+            height: 100px;
+            border-radius: 8px;
+            border: none;
+            background: #1e293b;
+            color: white;
+            padding: 10px;
+        }
+
+        button {
+            margin: 10px 70px 10px 70px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #38bdf8;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: 0.3s;
+    }
+
+    button:hover {
+        transform: scale(1.05);
+        background: #0ea5e9;
+    }
+
+    .buttonsatt {
+    display: flex;
+    justify-content: center;
+    gap: 20px; /* spacing between buttons */
+    margin: 30px 0;
+}
+
+.view-btn {
+    background: #38bdf8;
+}
+
+.download-btn {
+    background: #22c55e;
+}
+.card {
+    background: rgba(2, 6, 23, 0.9);
+    backdrop-filter: blur(8px);
+    padding: 25px;
+    border-radius: 18px;
+    border: 1px solid #1e293b;
+    margin-bottom: 25px;
+}
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 40px;
+    background: rgba(2, 6, 23, 0.9);
+    backdrop-filter: blur(10px);
+}
+.details p {
+    margin: 3px 0;   /* reduce space */
+    font-size: 20px;
+}
+
+.details h2 {
+    margin-bottom: 8px;
+}
+.graph-card {
+    background: linear-gradient(135deg, #1e293b, #020617);
+    padding: 30px;
+    border-radius: 20px;
+    border: 2px solid #38bdf8;
+}
+
+#chart {
+    width: 100% !important;
+    height: 400px !important;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="ads-box">
+
+    {% if ads %}
+        {% for ad in ads %}
+            <img src="/{{ ad[0] }}" height="80" style="margin:5px; border-radius:10px;">
+        {% endfor %}
+    {% else %}
+        📊 Stay above 75% attendance to avoid trouble 🚀
+    {% endif %}
+
+</div>
+
+<div class="navbar">
+    <h3>SmartAttend</h3>
+    <div class="nav-links">
+        <a href="/student">Home</a>
+        <a href="/ads">Ads</a>
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- 👤 PROFILE -->
+    <div class="card">
+        <div class="profile">
+
+            {% if user and user[6] %}
+                <img src="/{{ user[6] }}">
+            {% else %}
+                <div class="profile-placeholder">👤</div>
+            {% endif %}
+
+            <div class="details">
+                <h2>🎓 {{ user[0] if user else name }}</h2>
+
+                <p><b>Username:</b> {{ user[1] if user else name }}</p>
+                <p><b>Email:</b> {{ user[2] if user else "Not set" }}</p>
+                <p><b>Phone:</b> {{ user[3] if user else "Not set" }}</p>
+                <p><b>Department:</b> {{ user[4] if user else "Not set" }}</p>
+                <p><b>Division:</b> {{ user[5] if user else "Not set" }}</p>
+                                
+
+                <p id="date"></p>
+                <span id="statusBadge" class="badge"></span>
+            </div>
+
+        </div>
+    </div>
+<div class="buttonsatt">
+    <a href="/view_attendance/{{ user[1] }}">
+        <button class="view-btn">👁 View Attendance</button>
+    </a>
+
+    <a href="/download_attendance/{{ user[1] }}">
+        <button class="download-btn">📥 Download Excel</button>
+    </a>
+</div>
+
+    <!-- 📊 STATS -->
+    <div class="card">
+        <h3>📊 Attendance Summary</h3>
+        <!--vk-->
+
+        <div class="stats">
+            <div class="stat-box">
+                <h2 id="totalClasses">0</h2>
+                <p>Total Classes</p>
+            </div>
+
+            <div class="stat-box">
+                <h2 id="presentCount">0</h2>
+                <p>Present</p>
+            </div>
+
+            <div class="stat-box">
+                <h2 id="percentage">0%</h2>
+                <p>Attendance %</p>
+            </div>
+        </div>
+    </div>
+    <!-- 📊 GRAPH -->
+    <div class="card">
+    <h3>📈 Subject-wise Attendance</h3>
+    <div class="graph-card">
+    <canvas id="chart"></canvas>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const labels = JSON.parse('{{ graph_labels | tojson | safe }}');
+const values = JSON.parse('{{ graph_values | tojson | safe }}');
+new Chart(document.getElementById('chart'), {
+    type: 'bar',
+    data: {
+        labels: labels,
+       datasets: [{
+        label: 'Attendance %',
+        data: values,
+        backgroundColor: '#38bdf8',
+        borderRadius: 10,
+
+        barPercentage: 0.4,        
+        categoryPercentage: 0.5   
+}]
+    },
+    options: {
+        plugins: {
+            legend: {
+                labels: { color: 'white' }
+            }
+        },
+        scales: {
+            x: {
+                ticks: { color: 'white' }
+            },
+            y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: { color: 'white' }
+            }
+        }
+    }
+});
+</script>
+
+</div>
+
+<script>
+    // 📅 Date
+    document.getElementById("date").innerText =
+        "Today: " + new Date().toDateString();
+
+    // 📊 Stats
+    let presentCount = {{ present }};
+    let totalClasses = {{ total_classes }};
+
+    document.getElementById("totalClasses").innerText = totalClasses;
+    document.getElementById("presentCount").innerText = presentCount;
+
+    let percent = {{ percentage }};
+    document.getElementById("percentage").innerText = percent.toFixed(1) + "%";
+
+    // 🚦 Status Badge
+    let badge = document.getElementById("statusBadge");
+
+    if (percent >= 75) {
+        badge.innerText = "Good Standing ✅";
+        badge.classList.add("good");
+    } else {
+        badge.innerText = "Low Attendance ⚠️";
+        badge.classList.add("low");
+    }
+
+
+</script>
+
+</body>
+</html>

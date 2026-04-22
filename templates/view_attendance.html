@@ -1,0 +1,117 @@
+<!--vk-->
+<!DOCTYPE html>
+<html>
+<head>
+<title>Attendance</title>
+
+<style>
+body {
+    background: #0f172a;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+}
+
+table {
+    margin: auto;
+    border-collapse: collapse;
+    width: 95%;
+    margin-top: 30px;
+}
+
+th, td {
+    border: 1px solid #444;
+    padding: 10px;
+}
+
+th {
+    background: #1e293b;
+}
+
+.btn {
+    padding: 10px 20px;
+    margin: 10px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.download {
+    background: green;
+    color: white;
+}
+
+.view {
+    background: #3b82f6;
+    color: white;
+}
+
+.center-btns {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+select {
+    padding: 8px;
+    margin: 10px;
+    border-radius: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>📊 Attendance Report</h2>
+
+<!-- 🔽 FILTER -->
+<form method="GET">
+    <select name="subject">
+        <option value="">All Subjects</option>
+
+        {% for s in subjects %}
+        <option value="{{ s }}" {% if request.args.get('subject') == s %}selected{% endif %}>
+            {{ s }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit" class="btn view">🔍 Filter</button>
+</form>
+
+<!-- 📋 TABLE -->
+<table>
+<tr>
+    <th>Sr No</th>
+    <th>Subject</th>
+    <th>Present</th>
+    <th>Total Lectures</th>
+    <th>Percentage (%)</th>
+</tr>
+
+{% for row in data %}
+<tr>
+    <td>{{ row[0] }}</td>
+    <td>{{ row[1] }}</td>
+    <td>{{ row[2] }}</td>
+    <td>{{ row[3] }}</td>
+    <td style="{% if row[4] < 75 %}color:red;{% endif %}">
+        {{ row[4] }}%
+    </td>
+</tr>
+{% endfor %}
+</table>
+
+{% if data|length == 0 %}
+<p>No attendance records found</p>
+{% endif %}
+
+<div class="center-btns">
+    <a href="/download_attendance/{{ username }}">
+        <button class="btn download">📥 Download Excel</button>
+    </a>
+</div>
+
+</body>
+</html>

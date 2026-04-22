@@ -1,0 +1,31 @@
+venv/
+
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+
+# Uploads & temp data
+temp_students/
+uploads/
+static/uploads/
+static/ads/
+static/payments/
+
+# Media files
+*.jpg
+*.jpeg
+*.png
+*.mp4
+
+# Model / embeddings (VERY IMPORTANT for your project)
+storage/
+*.pkl
+*.h5
+
+# OS files
+.DS_Store
+Thumbs.db
