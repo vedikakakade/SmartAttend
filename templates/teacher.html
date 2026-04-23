@@ -125,6 +125,9 @@
             text-align: center;
             color: #64748b;
         }
+        .nav-links {
+            margin-top: 20px;
+        }
     </style>
 </head>
 
@@ -182,7 +185,17 @@
 
         <input type="file" id="fileInput" accept="image/*,video/*">
 
-        <input type="text" id="subject" placeholder="Enter Subject">
+        <select id="subject">
+            <option>Select Subject</option>
+            <option value="Database Management System">Database Management System</option>
+            <option value="Foundation of Machine Learning">Foundation of Machine Learning</option>
+            <option value="Probability and Statistics">Probability and Statistics </option>
+            <option value="Internet of Things">Internet of Things</option>
+            <option value="Digital Marketing and Social Media">Digital Marketing and Social Media</option>
+            <option value="E-commerce">E-commerce</option>
+            <option value="Environmental Studies">Environmental Studies</option>
+            <option value="SE-OE-Business Analytics">SE-OE-Business Analytics </option>
+        </select>
         <input type="time" id="startTime">
         <input type="time" id="endTime">
 
