@@ -3,12 +3,25 @@ import os
 import shutil
 
 def load_students_from_db(cursor):
+#vk
+    import time
 
     db_folder = "temp_students"
 
-    # delete old folder
-    if not os.path.exists(db_folder):
-        os.makedirs(db_folder)
+# create folder if not exists
+    os.makedirs(db_folder, exist_ok=True)
+
+# 🔥 CLEAR ONLY CONTENTS (NOT FOLDER)
+    for item in os.listdir(db_folder):
+        item_path = os.path.join(db_folder, item)
+
+        try:
+            if os.path.isfile(item_path):
+                os.remove(item_path)
+            else:
+                shutil.rmtree(item_path)
+        except Exception as e:
+            print("Skip delete:", e)
 
     
 

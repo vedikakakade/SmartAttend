@@ -88,39 +88,30 @@ def student_page():
 
     graph_labels = []
     graph_values = []
+    for subject in all_subjects:
 
-    subject_map = {
-    "Database Management System": ["dbms"],
-    "Foundation of Machine Learning": ["fml"],
-    "Probability and Statistics": ["probability and statistics"],
-    "Internet of Things": ["iot"],
-    "Digital Marketing and Social Media": ["digital marketing"],
-    "E-commerce": ["e-commerce"],
-    "Environmental Studies": ["evs", "evs"],
-    "SE-OE-Business Analytics": ["se-oe-business analytics"]
-}
+    # ✅ PRESENT COUNT
+        cursor.execute("""
+            SELECT COUNT(DISTINCT date, start_time, end_time)
+            FROM attendance
+            WHERE student_name=%s AND LOWER(subject)=%s
+        """, (username, subject.lower()))
+        attended = cursor.fetchone()[0]
 
-    for subject, db_names in subject_map.items():
+    # ✅ TOTAL LECTURES
+        cursor.execute("""
+        SELECT COUNT(DISTINCT date, start_time, end_time)
+        FROM lectures
+        WHERE LOWER(subject)=%s
+        """, (subject.lower(),))
+        total_lectures = cursor.fetchone()[0]
 
-        placeholders = ",".join(["%s"] * len(db_names))
-
-        query = f"""
-        SELECT COUNT(*)
-        FROM attendance
-        WHERE student_name=%s
-        AND LOWER(subject) IN ({placeholders})
-    """
-
-        params = [username] + db_names
-
-        cursor.execute(query, params)
-
-        total = cursor.fetchone()[0]
-
-        percent = 100 if total > 0 else 0
+    # ✅ PERCENTAGE
+        percentage = (attended / total_lectures * 100) if total_lectures > 0 else 0
 
         graph_labels.append(subject)
-        graph_values.append(percent)
+        graph_values.append(round(percentage, 2))   # 🔥 show %
+
     # =========================
     # 📅 CALENDAR DATA (Dates)
     # =========================
@@ -136,25 +127,28 @@ def student_page():
     # =========================
     # 📌 TOTAL CLASSES
     # =========================
-    cursor.execute(
-        "SELECT COUNT(*) FROM attendance WHERE student_name=%s",
-        (username,)
-    )
+    cursor.execute("""
+        SELECT COUNT(*)
+        FROM lectures
+    """)
+
     total_classes = cursor.fetchone()[0]
-    # =========================
-# ✅ PRESENT COUNT
+
 # =========================
-    cursor.execute(
-        "SELECT COUNT(*) FROM attendance WHERE student_name=%s",
-        (username,)
-)
+# 📌 PRESENT CLASSES
+# =========================
+    cursor.execute("""
+        SELECT COUNT(DISTINCT date, subject, start_time, end_time)
+        FROM attendance
+        WHERE student_name=%s
+    """, (username,))
+
     present = cursor.fetchone()[0]
 
 # =========================
 # ✅ PERCENTAGE
 # =========================
     percentage = (present / total_classes * 100) if total_classes > 0 else 0
-
     # =========================
     # 👤 USER DETAILS
     # =========================
@@ -498,7 +492,7 @@ def mark_attendance():
 
     file = request.files.get("file")   # 🔥 unified input
 
-    subject = request.form.get("subject")
+    subject = request.form.get("subject").strip().lower()
     lecture_type = request.form.get("lectureType")
     start_time = request.form.get("startTime")
     end_time = request.form.get("endTime")
@@ -524,8 +518,21 @@ def mark_attendance():
         present_students = process_video(file_path, db_path)
     else:
         present_students = process_class_image(file_path, db_path)
+        
 
     today = date.today()
+    
+    cursor.execute("""
+        SELECT * FROM lectures 
+        WHERE date=%s AND LOWER(subject)=%s 
+        AND start_time=%s AND end_time=%s
+    """, (today, subject, start_time, end_time))
+
+    if not cursor.fetchone():
+        cursor.execute("""
+            INSERT INTO lectures (date, subject, lecture_type, start_time, end_time)
+            VALUES (%s, %s, %s, %s, %s)
+        """, (today, subject, lecture_type, start_time, end_time))
 
     for student in present_students:
 
@@ -535,7 +542,7 @@ def mark_attendance():
             WHERE student_name=%s AND date=%s AND subject=%s 
             AND start_time=%s AND end_time=%s
             """,
-            (student, today, subject, start_time, end_time)
+            (student, today, subject.lower(), start_time, end_time)
         )
 
         if not cursor.fetchone():
@@ -545,7 +552,7 @@ def mark_attendance():
                 (student_name, date, subject, lecture_type, start_time, end_time, video_path) 
                 VALUES (%s, %s, %s, %s, %s, %s, %s)
                 """,
-                (student, today, subject, lecture_type, start_time, end_time, file_path)
+                (student, today, subject.lower(), lecture_type, start_time, end_time, file_path)
             )
 
     conn.commit()
@@ -561,15 +568,15 @@ def view_attendance(username):
 
     # 🔁 SUBJECT MAPPING
     subject_map = {
-        "Database Management System": ["DBMS"],
-        "Foundation of Machine Learning": ["FML"],
-        "Probability and Statistics": ["Probability and Statistics"],
-        "Internet of Things": ["IoT"],
-        "Digital Marketing and Social Media": ["Digital Marketing"],
-        "E-commerce": ["E-commerce"],
-        "Environmental Studies": ["EVS", "Evs"],
-        "SE-OE-Business Analytics": ["SE-OE-Business Analytics"]
-    }
+    "Database Management System": ["database management system"],
+    "Foundation of Machine Learning": ["foundation of machine learning"],
+    "Probability and Statistics": ["probability and statistics"],
+    "Internet of Things": ["internet of things"],
+    "Digital Marketing and Social Media": ["digital marketing and social media"],
+    "E-commerce": ["e-commerce"],
+    "Environmental Studies": ["environmental studies"],
+    "SE-OE-Business Analytics": ["se-oe-business analytics"]
+}
 
     final_data = []
     sr = 1
@@ -584,21 +591,30 @@ def view_attendance(username):
         placeholders = ",".join(["%s"] * len(db_names))
 
         query = f"""
-            SELECT COUNT(*)
+            SELECT COUNT(DISTINCT date, subject, start_time, end_time)
             FROM attendance
             WHERE student_name=%s
             AND LOWER(subject) IN ({placeholders})
-    """
+        """
 
         params = [username] + [s.lower() for s in db_names]
 
         cursor.execute(query, params)
+        present = cursor.fetchone()[0]
+
+        
+
+# TOTAL
+        cursor.execute(f"""
+            SELECT COUNT(*)
+            FROM lectures
+            WHERE LOWER(subject) IN ({placeholders})
+        """, [s.lower() for s in db_names])
 
         total = cursor.fetchone()[0]
 
-        present = total
         percent = round((present / total) * 100, 2) if total > 0 else 0
-
+       
         final_data.append((sr, subject, present, total, percent))
         sr += 1
 
@@ -630,15 +646,23 @@ def download_attendance(username):
     for r in records:
         date_val, subject, lecture_type, start, end = r
 
+        # TOTAL lectures for subject
         cursor.execute("""
-            SELECT COUNT(*)
-            FROM attendance
-            WHERE student_name=%s AND subject=%s
-        """, (username, subject))
+            SELECT COUNT(DISTINCT date, start_time, end_time)
+            FROM lectures
+            WHERE LOWER(subject)=%s
+        """, (subject.lower(),))
         total = cursor.fetchone()[0]
 
-        present = total
-        percent = 100 if total > 0 else 0
+# PRESENT
+        cursor.execute("""
+            SELECT COUNT(DISTINCT date, start_time, end_time)
+            FROM attendance
+            WHERE student_name=%s AND LOWER(subject)=%s
+        """, (username, subject.lower()))
+        present = cursor.fetchone()[0]
+
+        percent = round((present / total) * 100, 2) if total > 0 else 0
 
         data.append([
             sr, subject, date_val, lecture_type,
